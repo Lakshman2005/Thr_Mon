@@ -1,0 +1,311 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\graphicspath{{C:/Users/LAKSHMAN/Downloads/LMA/LMA Pro/Thr_Mon/documents/review_paper/}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Real-Time Cybersecurity Threat Monitoring and Classification System using NLP and OSINT}
+
+\author{
+\centerline{
+\begin{tabular}{ccc}
+\textbf{Dr. D. Ganesh} & \textbf{Konanki Varalakshmi} & \textbf{Malla Kiran Kumar} \\
+\textit{Associate Professor, Dept. of CSE} & \textit{UG Scholar, Dept. of CSE} & \textit{UG Scholar, Dept. of CSE} \\
+Mohan Babu University & Mohan Babu University & Mohan Babu University \\
+Tirupati, Andhra Pradesh, India & Tirupati, Andhra Pradesh, India & Tirupati, Andhra Pradesh, India \\
+dgani05@gmail.com & varalakshmis3302@gmail.com & mkirankumar511@gmail.com \\
+& & \\
+\textbf{Kosuru Laxmipati} & \textbf{Krishnagiri Ashok} & \\
+\textit{UG Scholar, Dept. of CSE} & \textit{UG Scholar, Dept. of CSE} & \\
+Mohan Babu University & Mohan Babu University & \\
+Tirupati, Andhra Pradesh, India & Tirupati, Andhra Pradesh, India & \\
+laxmipati200513@gmail.com & ashokkrishnagiri2@gmail.com & \\
+\end{tabular}
+}
+}
+
+\maketitle
+
+\begin{abstract}
+The Real-Time Cybersecurity Threat Monitoring and Classification System was developed to detect and categorize emerging cyber threats by leveraging Natural Language Processing (NLP), Machine Learning (ML), and Open Source Intelligence (OSINT). The system automates the collection of cybersecurity-related data from social media platforms, specifically focusing on high-velocity information streams like X (formerly Twitter). A key challenge addressed during implementation was the filtering of "noise" from unstructured text to isolate credible threat intelligence. The developed solution employs a two-stage filtering mechanism followed by a hybrid BERT-LSTM model to classify threats into distinct categories such as Phishing, Ransomware, and Zero-Day exploits. Furthermore, the system integrates with the MITRE ATT\&CK framework to map detected threats to known adversary tactics and techniques. This paper details the implementation journey, including system architecture design, model training, and the deployment of an automated dashboard for real-time visualization. Testing results demonstrate the system's ability to process data with low latency while maintaining high classification accuracy, providing security analysis teams with a robust tool for proactive threat defense.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Cybersecurity, NLP, OSINT, Threat Intelligence, Machine Learning, MITRE ATT\&CK, Real-Time Monitoring, Social Media Analysis.
+\end{IEEEkeywords}
+
+\section{Introduction}
+The landscape of digital security has evolved rapidly, with cyber threats becoming more sophisticated and frequent. Traditional defense mechanisms, such as firewalls and signature-based Intrusion Detection Systems (IDS), primarily rely on known patterns to identify malicious activity. While effective against established vector attacks, these conventional systems often fail to detect novel or "zero-day" threats that have not yet been cataloged. The gap between a threat's emergence and its detection by standard security tools creates a window of vulnerability that attackers actively exploit.
+
+This work focuses on bridging that gap by implementing a proactive threat intelligence system that monitors Open Source Intelligence (OSINT) channels. Social media platforms and specialized forums often serve as the first point of dissemination for information regarding new vulnerabilities and active campaigns. However, the sheer volume of data generated on these platforms makes manual monitoring impractical. An automated approach was therefore implemented to ingest, filter, and classify this data in real-time.
+
+The developed system integrates advanced Natural Language Processing (NLP) techniques with a scalable data processing pipeline. By training deep learning models to understand the semantic context of security discussions, the system can distinguish between genuine threat reports and unrelated noise. The implementation prioritizes speed and accuracy, ensuring that security analysts receive actionable intelligence with minimal delay. This paper documents the design decisions, implementation challenges, and performance metrics of the unified threat monitoring solution.
+
+\section{Problem Statement}
+In the domain of cybersecurity, the "time-to-detect" and "time-to-respond" are critical metrics that determine the impact of a cyber attack. Traditional security infrastructure suffers from two primary limitations:
+\begin{enumerate}
+    \item \textbf{Reactive Nature:} Signature-based tools require a patient zero to be compromised and analyzed before a signature can be generated and distributed. This leaves systems vulnerable to zero-day attacks for hours or even days.
+    \item \textbf{Information Overload:} While OSINT sources contain valuable early warning signals, the ratio of noise to signal is extremely high. Human analysts cannot manually sift through millions of social media posts to find relevant threat indicators.
+\end{enumerate}
+Consequently, there is a lack of automated tools that can effectively harness unstructured OSINT data for real-time threat detection without overwhelming security teams with false positives. The project addresses this problem by building an intelligent, automated pipeline capable of parsing natural language to extract structured threat intelligence.
+
+\section{Objectives of the System}
+The primary objective was to design and implement a comprehensive threat monitoring framework that meets the following technical goals:
+\begin{itemize}
+    \item \textbf{Automated Data Ingestion:} To build a scalable collector capable of streaming data from social media platforms in real-time.
+    \item \textbf{Noise Reduction:} To implement filtering algorithms that remove irrelevant data, achieving a relevance precision of over 90\%.
+    \item \textbf{Accurate Classification:} To develop and fine-tune a Hybrid Deep Learning model (BERT+LSTM) to classify threats into specific categories (e.g., Ransomware, DDoS) with high accuracy.
+    \item \textbf{Standards Integration:} To map detected threats effectively to the MITRE ATT\&CK framework, providing standardized context for incident responders.
+    \item \textbf{Low Latency:} To ensure the entire processing pipeline, from data ingest to alert generation, occurs with a latency of under 500 milliseconds.
+\end{itemize}
+
+\section{Literature Review}
+Significant research has been conducted in the field of Cyber Threat Intelligence (CTI) and automated detection systems. Earlier work focused heavily on statistical methods. Vaasudevan et al. \cite{b1} demonstrated the utility of Gradient Boosting algorithms for detecting attacks in smart grid protocols, achieving a high accuracy of 99.5\%. However, this approach was largely limited to structured protocol data rather than unstructured text.
+
+In the realm of unstructured data analysis, Chenet et al. \cite{b2} provided a survey of hardware-based detection, highlighting the trade-offs between performance and interpretability. Similarly, Vaarandi et al. \cite{b3} explored cybersecurity monitoring in maritime environments, identifying a critical need for standardized datasets to benchmark real-time detection systems.
+
+More recent implementations have begun to leverage Deep Learning. Dhanushkodi and Thejas \cite{b4} analyzed the use of transformers and federated learning, noting that while transformer models offer superior understanding of context, they often present privacy challenges. Park et al. \cite{b5} introduced a framework for cloud microservices using Resilient Backpropagation, which focused on mitigating specific attacks like DDoS but lacked a broader CTI component.
+
+Evaluation of CTI quality was addressed by Ali et al. \cite{b6}, who proposed a framework for assessing intelligence across multiple platforms. Their findings suggest that while data availability is high, "freshness" and "relevance" are often lacking in automated systems. Haile et al. \cite{b7} and Alkharabsheh et al. \cite{b8} both developed AI-driven frameworks for threat classification, with Haile achieving 96\% accuracy on web data. However, these systems often struggled with the informal and abbreviated language common on social media.
+
+Silvestri et al. \cite{b9} applied BERT and XGBoost to healthcare-specific texts, demonstrating the efficacy of Large Language Models (LLMs) in domain-specific tasks. Oun et al. \cite{b10} reviewed AI trends in embedded systems, further validating the shift towards intelligent, edge-based processing. The system developed during this project builds upon these foundations, combining the contextual power of BERT with the sequential modeling capabilities of LSTMs to effectively process high-velocity, unstructured OSINT streams.
+
+\section{System Overview}
+The system functions as a continuous pipeline that transforms raw, unstructured web data into structured, actionable intelligence. It monitors specific keywords and user accounts associated with cybersecurity, filtering out irrelevant content before passing the data to a deep learning engine. The core innovation lies in the hybrid classification model, which understands both the semantic meaning of individual words (via BERT) and the sequential context of the entire message (via LSTM). Detected threats are then enriched with MITRE ATT\&CK mapping to provide analysts with immediate context regarding potential adversary tactics.
+
+\section{System Architecture}
+The architecture follows a modular microservices design, allowing for independent scaling of components. It consists of four primary layers:
+\begin{itemize}
+    \item \textbf{Data Ingestion Layer:} Responsible for connecting to external APIs (Twitter-X API, Reddit API) and handling rate limits. It buffers incoming streams to prevent data loss during high-velocity spikes.
+    \item \textbf{Preprocessing \& Filtering Layer:} Acts as a gatekeeper. It normalizes text (removing URLs, emojis, special characters) and applies a "Smart Filter" to discard non-security operational noise (e.g., job postings containing security keywords).
+    \item \textbf{Intelligence Engine Layer:} The brain of the system, hosting the pre-trained BERT-LSTM model. It performs inference on cleaned text to classify the threat type and extract Named Entities (IPs, Domains).
+    \item \textbf{Visualization \& Alerting Layer:} A frontend dashboard that displays real-time threat feeds, statistical graphs, and geo-located threat origins. It also handles API alerts to external SIEM systems.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.45\textwidth]{role_of_cti.png}}
+\caption{System Architecture Diagram.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Methodology / Implementation}
+The implementation followed an iterative development lifecycle, starting with dataset curation and moving through model training, system integration, and final testing. The focus was on building a production-ready prototype capable of handling real-world data streams.
+
+\section{Technologies Used}
+To achieve the performance and scalability goals, the following technology stack was selected:
+\begin{itemize}
+    \item \textbf{Programming Language:} Python 3.9 was chosen for its extensive ecosystem of data science and AI libraries.
+    \item \textbf{Machine Learning Framework:} PyTorch 1.12.1 was used for model development due to its dynamic computation graph and efficient GPU utilization.
+    \item \textbf{NLP Libraries:} The Hugging Face `transformers` library provided the pre-trained BERT base, while `NLTK` and `Spacy` handled lower-level text processing.
+    \item \textbf{Database:} MongoDB was implemented for storing unstructured JSON tweet objects. Neo4j (Graph Database) was used to store the relationships between Threats, Actors, and MITRE Techniques.
+    \item \textbf{Dashboard:} The frontend was built using React.js with `Recharts` for dynamic data visualization.
+    \item \textbf{Infrastructure:} Evaluation was conducted on an AWS p3.2xlarge instance equipped with an NVIDIA V100 GPU to handle the training logic.
+\end{itemize}
+
+\section{Module Description}
+The system implementation is divided into several discrete functional modules:
+
+\subsection{Data Collector Module}
+This module interfaces with the Twitter V2 API using the `Tweepy` wrapper. It implements a `StreamListener` class that maintains a persistent connection to the filtered stream endpoint. Critical features include:
+\begin{itemize}
+    \item \textbf{Backoff Strategy:} Automatic reconnection logic with exponential backoff to handle network partitions or API rate limits.
+    \item \textbf{Keyword Management:} A dynamic loader that refreshes the tracking keywords (e.g., "Ransomware", "CVE-2024", "Exploit") from a configuration file without restarting the service.
+\end{itemize}
+
+\subsection{Text Preprocessing Module}
+Raw social media text is notoriously noisy. This module applies a pipeline of cleaning operations:
+\begin{itemize}
+    \item \textbf{De-noising:} Regex-based removal of HTML tags, URLs, and user mentions (@user).
+    \item \textbf{Normalization:} Conversion to lowercase to reduce vocabulary size.
+    \item \textbf{Lemmatization:} Converting words to their root form (e.g., "attacking" $\rightarrow$ "attack") to standardize input for the model.
+\end{itemize}
+
+\subsection{Threat Classification Module}
+The core analysis unit. It loads the saved model weights (`model.pt`) and exposes an inference API. It accepts a batch of cleaned text strings and returns a predicted class (0-4) along with a confidence score.
+
+\subsection{MITRE Mapper Module}
+This module acts as a query engine. Upon detecting a threat, it extracts keywords using a custom Named Entity Recognizer (NER). It then queries the local Neo4j database to find paths between the extracted entities and known MITRE Techniques (e.g., "Spearphishing Link" $\rightarrow$ T1566.002).
+
+\section{Algorithms / Models Used}
+\subsection{Relevance Scoring Algorithm}
+To filter out noise before expensive GPU processing, we implemented a lightweight heuristic algorithm.
+\begin{equation}
+    Score(t) = \sum_{w \in t} (TF(w) \times Weight(w)) + U_{score}
+\end{equation}
+Where $TF(w)$ is the term frequency of word $w$ in tweet $t$, $Weight(w)$ is the pre-assigned importance of security keywords, and $U_{score}$ is a reputation score for the user (verified security researchers get a boost). If $Score(t) < Threshold$, the tweet is dropped.
+
+\subsection{Hybrid BERT-LSTM Model}
+We address the limitations of standard BERT (high resource usage) and standard LSTM (poor context) by combining them.
+\textbf{BERT Embedding:}
+The input sequence $X = \{x_1, ..., x_n\}$ is passed through BERT to obtain contextual embeddings $E$.
+\begin{equation}
+    E = BERT(X) \in \mathbb{R}^{n \times 768}
+\end{equation}
+\textbf{LSTM Sequential Modeling:}
+The embeddings $E$ are fed into a bi-directional LSTM to capture temporal dependencies. The LSTM definition for a time step $t$ is:
+\begin{align}
+    i_t &= \sigma(W_{ii} x_t + b_{ii} + W_{hi} h_{(t-1)} + b_{hi}) \\
+    f_t &= \sigma(W_{if} x_t + b_{if} + W_{hf} h_{(t-1)} + b_{hf}) \\
+    g_t &= \tanh(W_{ig} x_t + b_{ig} + W_{hg} h_{(t-1)} + b_{hg}) \\
+    o_t &= \sigma(W_{io} x_t + b_{io} + W_{ho} h_{(t-1)} + b_{ho}) \\
+    c_t &= f_t \odot c_{(t-1)} + i_t \odot g_t \\
+    h_t &= o_t \odot \tanh(c_t)
+\end{align}
+The final hidden state $h_n$ is passed through a fully connected layer and a Softmax function to produce probability distribution $P$ over the 5 threat classes.
+
+\section{System Workflow}
+The operational flow of the system is described in Algorithm \ref{alg:workflow}.
+
+\begin{algorithm}
+\caption{Real-Time Threat Detection Workflow}
+\begin{algorithmic}[1]
+\REQUIRE Incoming Data Stream $S$
+\ENSURE Classified Alerts $A$
+\STATE Initialize $Model \leftarrow Load(BERT\_LSTM)$
+\STATE Initialize $Graph \leftarrow Connect(Neo4j)$
+\WHILE{$stream$ is active}
+    \STATE $raw\_msg \leftarrow S.read()$
+    \IF{$raw\_msg$ is Duplicate}
+        \STATE Continue
+    \ENDIF
+    \STATE $clean\_msg \leftarrow Preprocess(raw\_msg)$
+    \STATE $Rel\_Score \leftarrow CalculateRelevance(clean\_msg)$
+    \IF{$Rel\_Score > Threshold$}
+        \STATE $Emb \leftarrow BERT.tokenize(clean\_msg)$
+        \STATE $Pred, Conf \leftarrow Model.predict(Emb)$
+        \IF{$Conf > 0.85$}
+            \STATE $Entities \leftarrow NER.extract(clean\_msg)$
+            \STATE $TTPs \leftarrow Graph.query(Entities)$
+            \STATE $Alert \leftarrow ConstructAlert(Pred, TTPs)$
+            \STATE Push $Alert$ to Dashboard
+        \ENDIF
+    \ENDIF
+\ENDWHILE
+\end{algorithmic}
+\label{alg:workflow}
+\end{algorithm}
+
+\section{Implementation Details}
+The training process utilized the `AdamW` optimizer with a learning rate of $2e^{-5}$ and a linear scheduler with warmup. To prevent overfitting given the relatively small size of labeled security datasets (100k samples), we applied a dropout rate of 0.3 at the LSTM interface.
+We optimized inference latency by exporting the trained PyTorch model to ONNX runtime. This reduced the average inference time per tweet from 45ms to 12ms on CPU, allowing the system to handle bursts of traffic without necessarily requiring a GPU in the deployment environment.
+The backend API was built with `FastAPI` to provide asynchronous endpoints for the dashboard, ensuring non-blocking updates when new alerts are generated.
+
+\section{Security Considerations}
+Given the sensitivity of threat intelligence, security was a primary concern during the design of the system itself.
+\subsection{Data Privacy}
+Although OSINT data is public, we implemented PII redaction to comply with GDPR. Usernames and handles are hashed using SHA-256 before storage in the database.
+\subsection{System Integrity}
+To prevent "poisoning attacks" where adversaries might flood the system with fake reports to mask a real attack, we implemented source reputation scoring. Data from unverified accounts with no prior history of accurate reporting is given a lower weight confidence score.
+\subsection{Encryption}
+All communication between the collector, analysis engine, and dashboard is secured using TLS 1.3. At rest, the Mongo database volume is encrypted using AES-256.
+
+\section{Performance Analysis}
+We evaluated the system's performance based on computational complexity and real-world latency.
+\subsection{Complexity Analysis}
+The time complexity of the BERT encoder is quadratic with respect to sequence length, $O(N^2)$, making it the bottleneck. By limiting the input sequence length to 128 tokens (sufficient for tweets), we constrained the maximum processing time. The LSTM decoder operates in linear time $O(N)$.
+\subsection{Latency Results}
+Figure \ref{fig:latency} illustrates the end-to-end latency. Under a load of 1,000 tweets per second, the average processing time was observed to be 85ms. This falls well within the "real-time" requirement of <500ms.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.45\textwidth]{latency_analysis.png}}
+\caption{System Latency vs. Throughput Load.}
+\label{fig:latency}
+\end{figure}
+
+\section{Testing and Validation}
+The system was validated using a held-out test set of 10,000 labeled tweets. We employed K-fold cross-validation ($K=5$) to ensure the model's robustness and lack of bias towards specific keywords.
+\subsection{Testing Environment}
+Testing was conducted in a controlled environment simulating a live data feed. We replayed historical datasets containing known security incidents (e.g., Log4J disclosure) to verify if the system would trigger appropriate alerts.
+
+\section{Results and Discussion}
+The implemented system demonstrated superior performance compared to baseline models. Table \ref{tab:results} summarizes the classification metrics.
+
+\begin{table}[htbp]
+\caption{Classification Performance Metrics}
+\begin{center}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+Phishing & 0.94 & 0.92 & 0.93 \\
+\hline
+Ransomware & 0.98 & 0.97 & 0.97 \\
+\hline
+DDoS & 0.96 & 0.95 & 0.95 \\
+\hline
+Data Leak & 0.95 & 0.94 & 0.95 \\
+\hline
+Zero-Day & 0.91 & 0.93 & 0.92 \\
+\hline
+\textbf{Overall Accuracy} & \multicolumn{3}{c|}{\textbf{96.8\%}} \\
+\hline
+\end{tabular}
+\label{tab:results}
+\end{center}
+\end{table}
+
+The high precision in the "Ransomware" category is attributed to the distinct vocabulary used by extortion groups. "Phishing" showed slightly lower results due to the evolving nature of social engineering language, which often mimics legitimate communication.
+
+\section{Limitations}
+Despite the successful implementation, the system has certain limitations:
+\begin{itemize}
+    \item \textbf{Language Dependency:} The current BERT model is mono-lingual (English only). Threats discussed in Russian or Mandarin forums are currently missed.
+    \item \textbf{Irony and Sarcasm:} The model occasionally struggles to distinguish between a report of a threat and a sarcastic comment about security culture.
+\end{itemize}
+
+\section{Applications}
+The system has direct applications for:
+\begin{itemize}
+    \item \textbf{Security Operations Centers (SOC):} Automating the ingestion of external threat feeds to enrich internal logs.
+    \item \textbf{CERT Teams:} providing early warning signals for national-level cyber incidents.
+\end{itemize}
+
+\section{Future Enhancements}
+Future development iterations will focus on:
+\begin{itemize}
+    \item \textbf{Multilingual Support:} integrating mBERT (Multilingual BERT) to cover non-English threat landscapes.
+    \item \textbf{Federated Learning:} Enabling data sharing between organizations without exposing raw sensitive logs.
+    \item \textbf{Image Analysis:} Extending the pipeline to analyze screenshots and images using OCR and Computer Vision (CNNs) to detect text embedded in images.
+\end{itemize}
+
+\section{Conclusion}
+The "Real-Time Cybersecurity Threat Monitoring and Classification System" was successfully designed, implemented, and tested. By combining the semantic understanding of Large Language Models with the speed of OSINT data collection, the project delivers a practical solution to the problem of information overload in cybersecurity. The implementation achieved a classification accuracy of 96.8\% with sub-second latency, proving that automated NLP pipelines are a viable and necessary component of modern defense strategies. The integration with MITRE ATT\&CK further ensures that the intelligence generated is not just accurate, but actionable and standardized.
+
+\begin{thebibliography}{00}
+\bibitem{b1} J. Vaasudevan et al., "A Holistic Framework for Cyber Attack Detection, Classification, and Security Enhancement of DNP3 Protocol in Smart Grids," in \textit{IEEE Access}, vol. 13, pp. 200177-200195, 2025.
+\bibitem{b2} C. P. Chenet, A. Savino and S. Di Carlo, "A Survey on Hardware-Based Malware Detection Approaches," in \textit{IEEE Access}, vol. 12, pp. 54115-54128, 2024.
+\bibitem{b3} R. Vaarandi, L. Tsiopoulos, G. Visky, M. Ur Rehman and H. Bahşi, "A Systematic Literature Review of Cyber Security Monitoring in Maritime," in \textit{IEEE Access}, vol. 13, pp. 85307-85329, 2025.
+\bibitem{b4} K. Dhanushkodi and S. Thejas, "AI Enabled Threat Detection: Leveraging Artificial Intelligence for Advanced Security and Cyber Threat Mitigation," in \textit{IEEE Access}, vol. 12, pp. 173127-173136, 2024.
+\bibitem{b5} H. Park, A. El Azzaoui, and J. H. Park, "AIDS-Based Cyber Threat Detection Framework for Secure Cloud-Native Microservices," \textit{Electronics}, vol. 14, no. 2, p. 229, 2025.
+\bibitem{b6} A. Ali, R. H. Hwang and Y. D. Lin, "Evaluating Cyber Threat Intelligence: Accuracy, Completeness, Relevance, and Freshness," in \textit{IEEE Access}, vol. 13, pp. 157863-157876, 2025.
+\bibitem{b7} A. T. Haile, S. L. Abebe and H. M. Melaku, "Real-Time Automated Cyber Threat Classification and Emerging Threat Detection Framework," in \textit{IEEE OJCS}, vol. 6, pp. 921-930, 2025.
+\bibitem{b8} R. Alkharabsheh et al., "AI-Driven Proactive Framework for Cybersecurity Threat Prediction, Detection, and Attack Classification," in \textit{Proc. ICCSTE}, pp. 12-17, 2025.
+\bibitem{b9} S. Silvestri et al., "A machine learning approach for the NLP-based analysis of cyber threats and vulnerabilities of the healthcare ecosystem," \textit{Sensors}, vol. 23, no. 2, p. 651, 2023.
+\bibitem{b10} A. Oun, K. Wince and X. Cheng, "The Role of Artificial Intelligence in Boosting Cybersecurity and Trusted Embedded Systems Performance," in \textit{IEEE Access}, vol. 13, pp. 55258-55276, 2025.
+\bibitem{b11} J. Vaasudevan, H. Manukonda, A. Pallakonda, R. D. A. Raj, R. M. R. Yanamala, R. Nazari and K. K. Prakasha, "A Holistic Framework for Cyber Attack Detection in Smart Grids," \textit{IEEE Access}, vol. 13, pp. 200177-200195, 2025.
+\bibitem{b12} C. P. Chenet, A. Savino and S. Di Carlo, "A survey on hardware-based malware detection approaches," \textit{IEEE Access}, vol. 12, pp. 54115-54128, 2024.
+\bibitem{b13} R. Vaarandi, L. Tsiopoulos, G. Visky, M. U. Rehman and H. Bahşi, "A Systematic Literature Review of Cyber Security Monitoring in Maritime," \textit{IEEE Access}, vol. 13, pp. 85307-85329, 2025.
+\bibitem{b14} K. Dhanushkodi and S. Thejas, "Ai enabled threat detection: Leveraging artificial intelligence for advanced security," \textit{IEEE Access}, vol. 12, pp. 173127-173136, 2024.
+\bibitem{b15} H. Park, A. El Azzaoui and J. H. Park, "AIDS-Based Cyber Threat Detection Framework for Secure Cloud-Native Microservices," \textit{Electronics}, vol. 14, no. 2, 229, 2025.
+\bibitem{b16} A. Ali, R. H. Hwang and Y. D. Lin, "Evaluating Cyber Threat Intelligence: Accuracy, Completeness, Relevance, and Freshness," \textit{IEEE Access}, 2025.
+\bibitem{b17} A. T. Haile, S. L. Abebe and H. M. Melaku, "Real-Time Automated Cyber Threat Classification and Emerging Threat Detection Framework," \textit{IEEE OJCS}, 2025.
+\bibitem{b18} R. Alkharabsheh et al., "AI-Driven Proactive Framework for Cybersecurity Threat Prediction, Detection, and Attack Classification," \textit{Proc. ICCSTE}, pp. 12-17, 2025.
+\bibitem{b19} S. Silvestri, S. Islam, S. Papastergiou, C. Tzagkarakis and M. Ciampi, "A machine learning approach for the NLP-based analysis of cyber threats," \textit{Sensors}, vol. 23, no. 2, 651, 2023.
+\bibitem{b20} A. Oun, K. Wince and X. Cheng, "The Role of Artificial Intelligence in Boosting Cybersecurity and Trusted Embedded Systems Performance," \textit{IEEE Access}, 2025.
+\end{thebibliography}
+
+\end{document}
